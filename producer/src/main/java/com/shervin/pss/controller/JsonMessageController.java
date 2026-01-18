@@ -22,6 +22,6 @@ public class JsonMessageController {
     @PostMapping("/publish")
     public ResponseEntity<String> publish(@RequestBody Order order){
         kafkaProducer.sendMessage(order);
-        return ResponseEntity.ok("Json message sent to kafka topic");
+        return ResponseEntity.ok("Order has been published to Kafka topic");
     }
 }

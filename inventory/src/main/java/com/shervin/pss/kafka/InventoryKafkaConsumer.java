@@ -20,15 +20,29 @@ public class InventoryKafkaConsumer {
 
     @KafkaListener(topics = "pss_order", groupId = "inventory-service")
     public void consume(Order order) {
+
         LOGGER.info("Updating inventory for order id={}", order.getId());
 
         order.getItems().forEach(item -> {
             try {
-                inventoryService.reduceStock(item.getProductId(), item.getQuantity());
-                LOGGER.info("Product {} reduced by {}", item.getProductId(), item.getQuantity());
+                inventoryService.reduceStock(
+                        item.getProductId(),
+                        item.getItemName(),
+                        item.getQuantity(),
+                        item.getUnitPrice(),
+                        item.getUom()
+                );
+
+                LOGGER.info(
+                        "Inventory updated: product={}, qty={}",
+                        item.getProductId(),
+                        item.getQuantity()
+                );
+
             } catch (RuntimeException e) {
                 LOGGER.error(e.getMessage());
             }
         });
     }
+
 }

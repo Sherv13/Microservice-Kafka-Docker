@@ -17,21 +17,14 @@ public class InventoryController {
 
     private final InventoryRepository inventoryRepository;
 
-    /**
-     * Seed or update inventory items.
-     * Accepts a JSON array of inventory items.
-     */
     @PostMapping("/seed")
     public ResponseEntity<String> seedInventory(@RequestBody List<Inventory> items) {
         inventoryRepository.saveAll(items);
-        return ResponseEntity.ok("Inventory seeded/updated successfully!");
+        return ResponseEntity.ok("Inventory seeded successfully");
     }
 
-    /**
-     * Get all inventory items.
-     */
-    @GetMapping("/all")
-    public ResponseEntity<List<Inventory>> getAllInventory() {
+    @GetMapping
+    public ResponseEntity<List<Inventory>> getAll() {
         return ResponseEntity.ok(inventoryRepository.findAll());
     }
 }

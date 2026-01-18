@@ -24,7 +24,7 @@ public class OrderService {
         OrderEntity orderEntity = OrderEntity.builder()
                 .id(order.getId())
                 .customerName(order.getCustomerName())
-                .totalAmount(order.getTotalAmount())
+                .totalAmount(order.getTotalAmount()) // BigDecimal → BigDecimal
                 .orderTimestamp(order.getOrderTimestamp())
                 .build();
 
@@ -33,7 +33,7 @@ public class OrderService {
                         .productId(item.getProductId())
                         .itemName(item.getItemName())
                         .quantity(item.getQuantity())
-                        .unitPrice(item.getUnitPrice())
+                        .unitPrice(item.getUnitPrice()) // BigDecimal → BigDecimal
                         .uom(item.getUom())
                         .order(orderEntity)
                         .build())

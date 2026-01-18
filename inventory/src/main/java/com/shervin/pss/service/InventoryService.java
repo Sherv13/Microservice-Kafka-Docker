@@ -8,6 +8,8 @@ import lombok.RequiredArgsConstructor;
 import com.shervin.pss.entity.Inventory;
 import com.shervin.pss.repository.InventoryRepository;
 
+import java.math.BigDecimal;
+
 @Service
 @RequiredArgsConstructor
 public class InventoryService {
@@ -15,16 +17,36 @@ public class InventoryService {
     private final InventoryRepository inventoryRepository;
 
     @Transactional
-    public void reduceStock(int productId, int quantity) {
-        Inventory inv = inventoryRepository.findById(productId)
-                .orElseThrow(() -> new RuntimeException("Product not found: " + productId));
+    public void reduceStock(
+            int productId,
+            String itemName,
+            int quantity,
+            BigDecimal unitPrice,
+            String uom
+    ) {
+
+        Inventory inv = inventoryRepository.findByProductId(productId)
+                .orElse(
+                        Inventory.builder()
+                                .productId(productId)
+                                .itemName(itemName)
+                                .stock(0)
+                                .totalPrice(BigDecimal.ZERO)
+                                .uom(uom)
+                                .build()
+                );
 
         int newStock = inv.getStock() - quantity;
-        if (newStock < 0) {
-            throw new RuntimeException("Insufficient stock for product: " + productId);
-        }
 
         inv.setStock(newStock);
+
+        BigDecimal newTotalPrice =
+                unitPrice.multiply(BigDecimal.valueOf(newStock));
+
+        inv.setTotalPrice(newTotalPrice);
+
         inventoryRepository.save(inv);
     }
 }
+
+

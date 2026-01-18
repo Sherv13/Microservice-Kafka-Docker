@@ -3,6 +3,7 @@ package com.shervin.pss.entity;
 import lombok.*;
 
 import javax.persistence.*;
+import java.math.BigDecimal;
 import java.util.List;
 
 @Entity
@@ -17,7 +18,10 @@ public class OrderEntity {
     private int id;
 
     private String customerName;
-    private double totalAmount;
+
+    @Column(precision = 15, scale = 2)
+    private BigDecimal totalAmount;
+
     private long orderTimestamp;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
