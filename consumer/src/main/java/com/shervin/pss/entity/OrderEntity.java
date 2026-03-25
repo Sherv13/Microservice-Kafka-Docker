@@ -15,7 +15,8 @@ import java.util.List;
 public class OrderEntity {
 
     @Id
-    private int id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
     private String customerName;
 
@@ -24,6 +25,10 @@ public class OrderEntity {
 
     private long orderTimestamp;
 
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+    @OneToMany(
+            mappedBy = "order",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
     private List<OrderItemEntity> items;
 }

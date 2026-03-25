@@ -1,5 +1,6 @@
 package com.shervin.pss.service;
 
+import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
@@ -10,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import com.shervin.pss.entity.OrderEntity;
 import com.shervin.pss.entity.OrderItemEntity;
 import com.shervin.pss.payload.Order;
+import com.shervin.pss.repository.OrderItemRepository;
 import com.shervin.pss.repository.OrderRepository;
 
 @Service
@@ -17,29 +19,33 @@ import com.shervin.pss.repository.OrderRepository;
 public class OrderService {
 
     private final OrderRepository orderRepository;
+    private final OrderItemRepository orderItemRepository;
 
     @Transactional
-    public void saveOrder(Order order) {
-
+    public OrderEntity saveOrder(Order order) {
         OrderEntity orderEntity = OrderEntity.builder()
-                .id(order.getId())
                 .customerName(order.getCustomerName())
-                .totalAmount(order.getTotalAmount()) // BigDecimal → BigDecimal
+                .totalAmount(order.getTotalAmount())
                 .orderTimestamp(order.getOrderTimestamp())
                 .build();
 
-        var items = order.getItems().stream()
+        OrderEntity savedOrder = orderRepository.save(orderEntity);
+
+        List<OrderItemEntity> items = order.getItems().stream()
                 .map(item -> OrderItemEntity.builder()
                         .productId(item.getProductId())
                         .itemName(item.getItemName())
                         .quantity(item.getQuantity())
-                        .unitPrice(item.getUnitPrice()) // BigDecimal → BigDecimal
+                        .unitPrice(item.getUnitPrice())
                         .uom(item.getUom())
-                        .order(orderEntity)
+                        .order(savedOrder)
                         .build())
                 .collect(Collectors.toList());
 
-        orderEntity.setItems(items);
-        orderRepository.save(orderEntity);
+        orderItemRepository.saveAll(items);
+
+        savedOrder.setItems(items);
+
+        return savedOrder;
     }
 }
